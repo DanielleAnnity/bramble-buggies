@@ -120,6 +120,7 @@ export class RaceWorld {
       if (kart.draft > 1.3) {
         kart.draft = 0;
         kart.giveBoost(0.75, '#d8f4ff');
+        kart.events.push('slipstream');
       }
     }
   }

@@ -198,6 +198,8 @@ export class Game {
         this.stage.react(kart, event);
         if (kart !== world.player || this.mode !== 'race') continue;
         this.band.cue(event);
+        if (event === 'slipstream') this.hud.praise('SLIPSTREAM!', '#d8f4ff');
+        if (event === 'trick') this.hud.praise('AIR HOP!', '#9dff5a');
         if (event === 'spin') this.chase.jolt(1.6);
         if (event === 'land' || event === 'bump') this.chase.jolt(0.5);
         if (event === 'lap') this.hud.shoutText(`LAP ${world.lapOf(kart)}`, `last lap ${kart.lapTimes.at(-1).toFixed(2)}s`);

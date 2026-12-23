@@ -126,6 +126,8 @@ export class GardenBand {
       scrape: () => this.hiss(0.2, 700, 0.22),
       gale: () => this.hiss(1.3, 1100, 0.3),
       lap: () => chime([76, 79, 84]),
+      slipstream: () => { this.hiss(0.7, 3000, 0.2); chime([81, 88], 0.06, 'triangle'); },
+      trick: () => chime([84, 91], 0.05, 'triangle'),
       'final-lap': () => chime([76, 79, 84, 79, 84, 88], 0.09),
       finish: () => chime([72, 76, 79, 84, 79, 84, 88, 91], 0.11),
       beep: () => this.tone(NOTE(72), NOTE(72), 0.22, { gain: 0.2 }),

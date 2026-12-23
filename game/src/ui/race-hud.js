@@ -19,6 +19,7 @@ export class RaceHud {
       <div class="hud-place loud" data-place><b></b><i></i><small></small></div>
       <div class="hud-speed loud"><b data-speed></b> <small>km/h</small></div>
       <div class="hud-drift" data-drift><span class="loud"></span><div><i></i></div></div>
+      <div class="hud-praise loud" data-praise></div>
       <div class="hud-warning loud" data-warning hidden>BURR BEHIND!</div>
       <div class="wrong-way loud" data-wrong hidden>WRONG WAY</div>
       <div class="hud-shout loud" data-shout></div>`;
@@ -53,6 +54,15 @@ export class RaceHud {
     void el.offsetWidth;
     if (text) el.classList.add('pop');
     this.shoutLeft = seconds;
+  }
+
+  /** A small cheer beside the kart for a move done well. */
+  praise(text, color) {
+    const el = this.at('praise');
+    el.textContent = text;
+    el.style.color = color;
+    el.getAnimations().forEach((animation) => animation.cancel());
+    el.animate([{ opacity: 0, translate: '0 60%' }, { opacity: 1, translate: '0 0', offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0, translate: '0 -40%' }], { duration: 1100, fill: 'forwards' });
   }
 
   announceHit({ owner, victim, item }) {

@@ -215,7 +215,10 @@ export class Kart {
   land() {
     this.landed = Math.max(4, -this.vy);
     if (this.airTime > 0.45) this.events.push('land');
-    if (this.trick && this.airTime > 0.3) this.giveBoost(0.8, '#9dff5a');
+    if (this.trick && this.airTime > 0.3) {
+      this.giveBoost(0.8, '#9dff5a');
+      this.events.push('trick');
+    }
     this.trick = false;
   }
 }
