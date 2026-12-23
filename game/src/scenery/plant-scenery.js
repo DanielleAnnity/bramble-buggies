@@ -90,12 +90,12 @@ function markCorners(path, scenery) {
     if (clearanceAt(path, x, z) < 1) return;
     // Arrows run with the bend; the board faces oncoming karts.
     const face = Math.atan2(s.x - x - s.tx * 9, s.z - z - s.tz * 9);
-    places.push({ x, y: groundHeight(path, x, z) - 0.1, z, turn: face, flip: s.curve > 0 });
+    places.push({ x, y: groundHeight(path, x, z) - 0.1, z, turn: face, bendsRight: s.curve > 0 });
   });
   const group = new THREE.Group();
-  // The chevrons read left-to-right for a right-hand bend, so left-hand boards are built mirrored.
-  const right = places.filter((p) => p.flip);
-  const left = places.filter((p) => !p.flip);
+  // The board is drawn pointing right, so left-hand bends get a mirrored copy.
+  const right = places.filter((p) => p.bendsRight);
+  const left = places.filter((p) => !p.bendsRight);
   if (right.length) group.add(garden.chevronBoard(scenery).toInstances(right));
   if (left.length) {
     const mirrored = garden.chevronBoard(scenery).toInstances(left);

@@ -168,7 +168,10 @@ export class Game {
   obey(command) {
     if ((command === 'pause' || command === 'blur') && this.mode === 'race') this.pauseRace();
     else if (command === 'mute') this.band.setMuted(!this.band.muted);
-    else if (command === 'mouse' && this.mode === 'race') this.hud.shoutText('', '', 0) ?? this.hud.shoutText(this.input.mouseSteer ? 'MOUSE' : 'KEYS', this.input.mouseSteer ? 'Move to steer, right button drifts, left uses items' : 'Keyboard steering', 1.4);
+    else if (command === 'mouse' && this.mode === 'race') {
+      if (this.input.mouseSteer) this.hud.shoutText('MOUSE', 'Move to steer, right button drifts, left uses items', 2);
+      else this.hud.shoutText('KEYS', 'Keyboard steering', 1.4);
+    }
   }
 
   // ---- frame ----

@@ -4,7 +4,7 @@ import { AiDriver, DIFFICULTY } from '../karts/ai-driver.js';
 import { ItemSystem } from '../items/item-system.js';
 import { TrackPath } from '../track/track-path.js';
 import { gridSlot } from '../track/track-mesh.js';
-import { wrapDelta } from '../core/math.js';
+import { wrapAngle, wrapDelta } from '../core/math.js';
 
 const STEP = 1 / 90;
 const COUNTDOWN = 3.6;
@@ -103,11 +103,13 @@ export class RaceWorld {
     }
   }
 
+  /** The bumblebee knows the racing line: it pulls the nose round to it whatever the driver does. */
   towByBee(kart, dt) {
-    const p = this.path.main.pointAt((kart.along + 14) % this.path.length, this.path.racingLine[this.path.main.index(Math.round((kart.along + 14) / this.path.main.step))]);
-    const want = Math.atan2(p.x - kart.x, p.z - kart.z);
-    const d = Math.atan2(Math.sin(want - kart.heading), Math.cos(want - kart.heading));
-    kart.heading += d * Math.min(1, dt * 6);
+    const { main, length, racingLine } = this.path;
+    const ahead = (kart.along + 14) % length;
+    const p = main.pointAt(ahead, racingLine[main.index(Math.round(ahead / main.step))]);
+    const turn = wrapAngle(Math.atan2(p.x - kart.x, p.z - kart.z) - kart.heading);
+    kart.heading = wrapAngle(kart.heading + turn * Math.min(1, dt * 6));
   }
 
   /** Tuck in close behind a rival for a second and the still air slings you past. */
