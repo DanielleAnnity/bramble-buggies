@@ -113,6 +113,7 @@ export class Game {
     this.input.clearPresses();
     this.mode = 'race';
     this.afterFinish = 0;
+    this.freeze = 0;
   }
 
   pauseRace() {
@@ -181,6 +182,7 @@ export class Game {
     if (this.mode !== 'paused') {
       const reader = this.mode === 'racers' ? null : () => this.input.readControls();
       if (this.mode === 'racers') this.world.time += dt;
+      else if (this.freeze > 0) this.freeze -= dt;
       else this.world.advance(dt, reader);
       this.hearEvents();
     }
@@ -188,7 +190,7 @@ export class Game {
     this.stage.update(this.mode === 'paused' ? 0 : dt, this.pipeline.camera, this.pipeline.height);
     if (this.mode === 'race') this.runRaceScreen(dt);
     const f = this.world.focus;
-    this.rush += (((this.mode === 'race' && (f.boost > 0 || f.bee > 0)) ? 1 : 0) - this.rush) * Math.min(1, dt * 7);
+    this.rush += (((this.mode === 'race' && (f.boost > 0 || f.bee > 0 || f.nitroOn)) ? (f.nitroOn ? 1.7 : 1) : 0) - this.rush) * Math.min(1, dt * 7);
     this.pipeline.render(this.rush);
   }
 
@@ -201,6 +203,10 @@ export class Game {
         this.band.cue(event);
         if (event === 'slipstream') this.hud.praise('SLIPSTREAM!', '#d8f4ff');
         if (event === 'trick') this.hud.praise('AIR HOP!', '#9dff5a');
+        if (event === 'nitro-full') this.hud.praise('NITRO FULL!', '#5fe8ff');
+        if (event === 'pad') this.chase.jolt(0.35);
+        if (event === 'nitro') this.chase.jolt(0.7);
+        if (event === 'crash') this.feelCrash(kart.contact.force);
         if (event === 'spin') this.chase.jolt(1.6);
         if (event === 'land' || event === 'bump') this.chase.jolt(0.5);
         if (event === 'lap') this.hud.shoutText(`LAP ${world.lapOf(kart)}`, `last lap ${kart.lapTimes.at(-1).toFixed(2)}s`);
@@ -212,6 +218,13 @@ export class Game {
       }
     }
     for (const hit of world.feed.splice(0)) if (this.mode === 'race') this.hud.announceHit(hit);
+  }
+
+  /** A crash holds the world still for a blink, then lets the camera, the HUD and the sound take the blow. */
+  feelCrash(force) {
+    this.freeze = 0.05 + force * 0.07;
+    this.chase.slam(force);
+    this.hud.flinch(force);
   }
 
   runRaceScreen(dt) {

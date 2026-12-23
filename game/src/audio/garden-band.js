@@ -71,7 +71,7 @@ export class GardenBand {
     if (!this.context) return;
     const now = this.context.currentTime;
     const pace = kart ? Math.abs(kart.speed) / 35 : 0;
-    const pitch = 58 + ((pace * 3.2) % 1.1) * 46 + pace * 74 + (kart?.boost > 0 ? 34 : 0);
+    const pitch = 58 + ((pace * 3.2) % 1.1) * 46 + pace * 74 + (kart?.nitroOn ? 58 : kart?.boost > 0 ? 34 : 0);
     for (const { o, ratio } of this.engineVoices) o.frequency.setTargetAtTime(pitch * ratio, now, 0.05);
     this.engineFilter.frequency.setTargetAtTime(500 + pace * 1500, now, 0.05);
     this.engineGain.gain.setTargetAtTime(kart ? 0.05 + pace * 0.045 : 0, now, 0.06);
@@ -122,6 +122,17 @@ export class GardenBand {
       'item-ready': () => chime([79, 86], 0.07),
       spin: () => { this.tone(900, 120, 0.8, { type: 'triangle', gain: 0.22 }); this.hiss(0.3, 900, 0.3); },
       'shield-break': () => { this.hiss(0.25, 3200, 0.3); chime([72, 67], 0.06); },
+      // A low thump you feel, a hard crack on top, then bits landing.
+      crash: () => {
+        this.tone(150, 34, 0.42, { type: 'sine', gain: 0.75 });
+        this.tone(90, 40, 0.2, { type: 'square', gain: 0.2 });
+        this.hiss(0.32, 420, 0.8);
+        this.hiss(0.07, 3600, 0.6);
+        [0.13, 0.2, 0.31].forEach((delay, i) => this.hiss(0.05, 2400 - i * 500, 0.24, delay));
+      },
+      pad: () => this.tone(420, 1250, 0.16, { type: 'square', gain: 0.1 }),
+      nitro: () => { this.hiss(1.1, 1500, 0.5); this.tone(110, 520, 0.7, { type: 'sawtooth', gain: 0.16 }); this.tone(60, 45, 0.3, { type: 'sine', gain: 0.5 }); },
+      'nitro-full': () => chime([79, 84, 91], 0.06, 'triangle'),
       bump: () => this.hiss(0.09, 420, 0.3),
       scrape: () => this.hiss(0.2, 700, 0.22),
       gale: () => this.hiss(1.3, 1100, 0.3),

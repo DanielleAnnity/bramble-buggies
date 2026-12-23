@@ -6,10 +6,10 @@ import { RACERS, racerById } from './karts/racers.js';
 const FRAME = 1 / 60;
 
 const SCENES = {
-  race: { course: 'dewdrop', racer: 'pip', seed: 171, until: (w) => w.clock > 38.35 },
+  race: { course: 'dewdrop', racer: 'pip', seed: 14, until: (w) => w.clock > 34.53 },
   grid: { course: 'dewdrop', racer: 'pip', seed: 4, until: (w) => w.clock > -2.7 },
-  night: { course: 'glowcap', racer: 'zest', seed: 43, until: (w) => w.clock > 12.95 },
-  finish: { course: 'picnic', racer: 'pip', seed: 32, until: (w, game) => game.afterFinish > 0.45 },
+  night: { course: 'glowcap', racer: 'zest', seed: 57, until: (w) => w.clock > 55.47 },
+  finish: { course: 'picnic', racer: 'pip', seed: 20, until: (w, game) => game.afterFinish > 0.45 },
 };
 
 /** Run the game to a scene's moment and hold the frame. `?seed=` and `?at=` try other moments. */

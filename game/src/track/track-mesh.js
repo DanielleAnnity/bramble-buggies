@@ -1,8 +1,9 @@
 // Turns a TrackPath into what you see underfoot: road, striped kerbs, verges, shortcuts,
 // launch ramps, boost strips, the start line and the surrounding ground.
 import * as THREE from '../../vendor/three.min.js';
-import { VERGE } from './track-path.js';
+import { VERGE, PAD_LENGTH, PAD_HALF_WIDTH } from './track-path.js';
 import { roadTexture, groundTexture, dirtTexture, checkerTexture, chevronTexture } from './road-textures.js';
+import { PartBuilder, shapes } from '../core/part-builder.js';
 import { lerp, smoothstep, valueNoise } from '../core/math.js';
 
 const GROUND_TILE = { garden: 14, glowcap: 14, picnic: 12 };
@@ -178,6 +179,19 @@ function buildRoadStrip(path, start, length, lateral, halfWidth, material, lift 
   return mesh;
 }
 
+/** A glowing fin either side of each boost pad, so a short pad still shows from a long way back. */
+function buildPadRails(path, pads, night) {
+  const fin = new PartBuilder();
+  const glow = night ? '#ff5fb8' : '#ffb21a';
+  fin.add(shapes.box(0.26, 0.2, PAD_LENGTH + 0.5, 0.08), '#2a1a3a', { at: [0, 0.1, 0] });
+  for (const [z, h] of [[-1.1, 0.42], [0, 0.62], [1.1, 0.86]]) fin.add(shapes.box(0.2, h, 0.62, 0.08), glow, { at: [0, 0.16 + h / 2, z], turn: [0.35, 0, 0], finish: 'glow' });
+  const places = pads.flatMap((pad) => [-1, 1].map((side) => {
+    const p = path.main.pointAt(pad.at * path.length + PAD_LENGTH / 2, pad.side + side * (PAD_HALF_WIDTH + 0.2));
+    return { x: p.x, y: p.y, z: p.z, turn: Math.atan2(p.tx, p.tz) };
+  }));
+  return fin.toInstances(places, { shadows: false });
+}
+
 /** Everything the karts drive on. `animate` scrolls the boost strips. */
 export function buildTrackMesh(path) {
   const { course } = path;
@@ -212,7 +226,8 @@ export function buildTrackMesh(path) {
 
   const chevrons = chevronTexture('#fff7b0', theme.night ? '#ff3d9a' : '#ff7a1a');
   const padMaterial = new THREE.MeshStandardMaterial({ map: chevrons, emissive: '#ffffff', emissiveMap: chevrons, emissiveIntensity: 0.75, roughness: 0.4 });
-  for (const pad of course.boostPads) group.add(buildRoadStrip(path, pad.at * path.length, 9, pad.side, 2.1, padMaterial, 0.08, 3));
+  for (const pad of course.boostPads) group.add(buildRoadStrip(path, pad.at * path.length, PAD_LENGTH, pad.side, PAD_HALF_WIDTH, padMaterial, 0.09, 1.6));
+  group.add(buildPadRails(path, course.boostPads, theme.night));
 
   const checker = checkerTexture(16, 4);
   group.add(buildRoadStrip(path, -2, 4, 0, path.halfWidth - 0.6, new THREE.MeshStandardMaterial({ map: checker, roughness: 0.6 }), 0.07));

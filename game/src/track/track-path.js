@@ -4,6 +4,9 @@ import { clamp, lerp, smoothstep, wrapDelta } from '../core/math.js';
 
 const SPACING = 2;
 export const VERGE = 6.5;
+/** Boost pads are short: a quick kick, not a runway. */
+export const PAD_LENGTH = 3.2;
+export const PAD_HALF_WIDTH = 2.2;
 const SHORTCUT_HALF_WIDTH = 3.6;
 
 function catmullRom(a, b, c, d, t) {
@@ -125,6 +128,8 @@ class Ribbon {
   }
 }
 
+const OBSTACLE_DEBRIS = { garden: '#d9703a', glowcap: '#8dfcff', picnic: '#ff8cc0' };
+
 export class TrackPath {
   constructor(course) {
     this.course = course;
@@ -135,6 +140,13 @@ export class TrackPath {
     this.ramps = course.ramps.map((r) => ({ start: r.at * this.length, length: r.length, height: r.height, halfWidth: 3.6 }));
     this.racingLine = this.solveRacingLine();
     this.shortcuts = course.shortcuts.map((s) => this.carveShortcut(s));
+    this.obstacles = course.obstacles.map(({ at, side }) => this.standObstacle(at * this.length, side));
+  }
+
+  /** Something solid in the road: where it stands and how much room it takes. */
+  standObstacle(along, lateral) {
+    const p = this.main.pointAt(along, lateral);
+    return { x: p.x, y: p.y, z: p.z, turn: Math.atan2(-p.tx, -p.tz), along, lateral, radius: 1.35, height: 1.9, debris: OBSTACLE_DEBRIS[this.course.scenery] };
   }
 
   bankCorners() {

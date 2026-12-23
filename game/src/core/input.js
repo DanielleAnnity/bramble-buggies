@@ -1,9 +1,9 @@
 // Keyboard and mouse, folded into one set of driving controls.
-// Mouse driving is optional: M toggles steering by pointer; left button uses the item, right drifts.
+// Mouse driving is optional: M toggles steering by pointer; left button uses the item, right drifts, middle burns nitro.
 
 const DRIVE_KEYS = {
   ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brake', KeyS: 'brake', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-  Space: 'drift', ShiftLeft: 'drift', ShiftRight: 'drift', KeyE: 'item', Enter: 'item', KeyX: 'item', KeyC: 'look',
+  Space: 'drift', ShiftLeft: 'nitro', ShiftRight: 'nitro', KeyF: 'nitro', KeyE: 'item', Enter: 'item', KeyX: 'item', KeyC: 'look',
 };
 
 export class DriverInput {
@@ -12,21 +12,25 @@ export class DriverInput {
     this.itemPressed = false;
     this.mouseSteer = false;
     this.pointer = 0;
-    this.mouse = { drift: false };
+    this.mouse = { drift: false, nitro: false };
     this.onCommand = () => {};
     window.addEventListener('keydown', (event) => this.press(event));
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
     window.addEventListener('blur', () => {
       this.held.clear();
-      this.mouse.drift = false;
+      this.mouse.drift = this.mouse.nitro = false;
       this.onCommand('blur');
     });
     target.addEventListener('pointermove', (event) => { this.pointer = (event.clientX / window.innerWidth) * 2 - 1; });
     target.addEventListener('pointerdown', (event) => {
       if (event.button === 0) this.itemPressed = true;
+      if (event.button === 1) this.mouse.nitro = true;
       if (event.button === 2) this.mouse.drift = true;
     });
-    window.addEventListener('pointerup', (event) => { if (event.button === 2) this.mouse.drift = false; });
+    window.addEventListener('pointerup', (event) => {
+      if (event.button === 1) this.mouse.nitro = false;
+      if (event.button === 2) this.mouse.drift = false;
+    });
     target.addEventListener('contextmenu', (event) => event.preventDefault());
   }
 
@@ -55,7 +59,7 @@ export class DriverInput {
     this.itemPressed = false;
     let steer = (this.is('right') ? 1 : 0) - (this.is('left') ? 1 : 0);
     if (this.mouseSteer && !steer) steer = Math.abs(this.pointer) < 0.05 ? 0 : Math.max(-1, Math.min(1, this.pointer * 2.2));
-    return { gas: this.is('gas') || (this.mouseSteer && !this.is('brake')) ? 1 : 0, brake: this.is('brake') ? 1 : 0, steer, drift: this.is('drift') || this.mouse.drift, useItem };
+    return { gas: this.is('gas') || (this.mouseSteer && !this.is('brake')) ? 1 : 0, brake: this.is('brake') ? 1 : 0, steer, drift: this.is('drift') || this.mouse.drift, nitro: this.is('nitro') || this.mouse.nitro, useItem };
   }
 
   clearPresses() {

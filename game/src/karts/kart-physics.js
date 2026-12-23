@@ -1,6 +1,7 @@
-// How a kart drives: grip, drift with a three-stage charge, boosts, jumps, slipstream and the
-// single, fair spin of a hit. Pure simulation: no rendering, no input devices.
+// How a kart drives: grip, drift with a three-stage charge, boosts, the nitro tank that drifting
+// fills, jumps, slipstream and the single, fair spin of a hit. Pure simulation: no rendering, no input devices.
 import { clamp, damp, lerp, wrapAngle, TAU } from '../core/math.js';
+import { strike, slidePast } from './impacts.js';
 
 export const TUNING = {
   topSpeed: 35, launch: 22, brake: 46, reverse: 11, coast: 9, gravity: 34,
@@ -16,6 +17,9 @@ export const DRIFT_TIERS = [
   { charge: 2.7, boost: 2.0, color: '#ff4fd8' },
 ];
 
+/** The nitro tank holds 0 to 1. Drifting fills it, faster at each spark tier; holding the key burns it. */
+export const NITRO = { fill: [0.2, 0.27, 0.34, 0.42], burn: 0.4, ignite: 0.15, speed: 1.55, color: '#5fe8ff' };
+
 export function driftTier(charge) {
   let tier = -1;
   DRIFT_TIERS.forEach((t, i) => {
@@ -28,7 +32,7 @@ export class Kart {
   constructor(id, racer) {
     this.id = id;
     this.racer = racer;
-    this.controls = { gas: 0, brake: 0, steer: 0, drift: false };
+    this.controls = { gas: 0, brake: 0, steer: 0, drift: false, nitro: false };
     this.handicap = 1;
     this.radius = 1.25;
   }
@@ -40,6 +44,7 @@ export class Kart {
       steer: 0, slide: 0, driftSide: 0, driftCharge: 0, spin: 0, spinAngle: 0, shrug: 0,
       boost: 0, boostColor: '#ffb02e', shield: 0, slowed: 0, bee: 0, draft: 0, airTime: 0, landed: 0, trick: false,
       grounded: true, ground: p.y, slope: 0, bank: 0, surface: 'road', distance: -slot.back, along: slot.along, lateral: slot.lateral,
+      stun: 0, grace: 0, crumple: 0, contact: null, nitro: 0.34, nitroOn: false, padHold: 0,
       hint: { main: path.main.index(Math.round(slot.along / path.main.step)) }, item: null, itemCount: 0, rouletteTime: 0, bumped: 0, scraped: 0,
       finished: false, finishTime: 0, place: slot.index + 1, lapTimes: [], lapStart: 0, stuck: 0, events: [], usedShortcut: 0,
     });
@@ -50,6 +55,20 @@ export class Kart {
     this.boost = Math.max(this.boost, seconds);
     this.boostColor = color;
     this.events.push('boost');
+  }
+
+  /** An instant shove forward, for boost pads. */
+  kick(speed) {
+    const top = TUNING.topSpeed * this.racer.speed * TUNING.boostSpeed;
+    const push = clamp(top - this.speed, 0, speed);
+    this.vx += Math.sin(this.heading) * push;
+    this.vz += Math.cos(this.heading) * push;
+  }
+
+  addNitro(amount) {
+    const full = this.nitro >= 1;
+    this.nitro = Math.min(1, this.nitro + amount);
+    if (!full && this.nitro >= 1) this.events.push('nitro-full');
   }
 
   /** A hit spins the kart exactly once, then shrugs off further hits for a moment. */
@@ -64,6 +83,7 @@ export class Kart {
     this.spin = TUNING.spinTime;
     this.shrug = TUNING.spinTime + TUNING.shrugTime;
     this.boost = 0;
+    this.nitroOn = false;
     this.endDrift(false);
     this.vx *= 0.35;
     this.vz *= 0.35;
@@ -89,12 +109,25 @@ export class Kart {
     this.driftCharge = 0;
   }
 
+  /** Nitro burns while the key is held, once there is enough in the tank to light it. */
+  burnNitro(dt) {
+    const wanted = this.controls.nitro && this.spin <= 0 && this.stun <= 0;
+    if (wanted && !this.nitroOn && this.nitro >= NITRO.ignite) {
+      this.nitroOn = true;
+      this.events.push('nitro');
+    }
+    if (!wanted || this.nitro <= 0) this.nitroOn = false;
+    if (this.nitroOn) this.nitro = Math.max(0, this.nitro - NITRO.burn * dt);
+  }
+
   step(dt, path) {
     const c = this.controls;
     this.landed = 0;
     this.coolTimers(dt);
+    this.burnNitro(dt);
     const spinning = this.spin > 0;
-    this.steer = damp(this.steer, spinning ? 0 : clamp(c.steer, -1, 1), 11, dt);
+    const stalled = this.stun > 0;
+    this.steer = damp(this.steer, spinning || stalled ? 0 : clamp(c.steer, -1, 1), 11, dt);
 
     const fx = Math.sin(this.heading);
     const fz = Math.cos(this.heading);
@@ -103,24 +136,26 @@ export class Kart {
 
     // Drift: hold it through a corner to charge, let go to boost.
     const fast = forward > TUNING.topSpeed * 0.42;
-    if (c.drift && !this.driftHeld && this.grounded && fast && !spinning && Math.abs(c.steer) > 0.25) this.startDrift();
+    if (c.drift && !this.driftHeld && this.grounded && fast && !spinning && !stalled && Math.abs(c.steer) > 0.25) this.startDrift();
     if (c.drift && !this.driftHeld && !this.grounded && this.airTime > 0.08 && !this.driftSide) this.trick = true;
     if (this.driftSide && (!c.drift || !fast)) this.endDrift(!c.drift);
     this.driftHeld = c.drift;
     if (this.driftSide && this.grounded) {
       const into = this.steer * this.driftSide;
       this.driftCharge += dt * (0.75 + 0.55 * Math.max(0, into));
+      if (!this.nitroOn) this.addNitro(NITRO.fill[driftTier(this.driftCharge) + 1] * dt);
     }
     this.slide = damp(this.slide, this.driftSide, 7, dt);
 
     // Engine.
-    const boosting = this.boost > 0 || this.bee > 0;
+    const boosting = this.boost > 0 || this.bee > 0 || this.nitroOn;
     let top = TUNING.topSpeed * this.racer.speed * this.handicap;
     if (!boosting) top *= TUNING.surface[this.surface];
-    if (boosting) top *= TUNING.boostSpeed;
+    if (boosting) top *= this.nitroOn ? NITRO.speed : TUNING.boostSpeed;
     if (this.slowed > 0) top *= 0.62;
     if (this.bee > 0) top *= 1.12;
-    if (this.grounded && !spinning) {
+    if (stalled) forward = damp(forward, 0, 5, dt);
+    else if (this.grounded && !spinning) {
       if (c.brake && !boosting) forward -= (forward > 0 ? TUNING.brake : forward > -TUNING.reverse ? TUNING.launch * 0.6 : 0) * dt;
       else if (c.gas || boosting) {
         const push = boosting ? 62 : TUNING.launch * this.racer.launch * (1.15 - 0.75 * clamp(forward / top, 0, 1));
@@ -149,7 +184,8 @@ export class Kart {
   }
 
   coolTimers(dt) {
-    for (const timer of ['spin', 'shrug', 'boost', 'shield', 'slowed', 'bee', 'bumped', 'scraped']) this[timer] = Math.max(0, this[timer] - dt);
+    for (const timer of ['spin', 'shrug', 'boost', 'shield', 'slowed', 'bee', 'bumped', 'scraped', 'stun', 'grace', 'padHold']) this[timer] = Math.max(0, this[timer] - dt);
+    this.crumple = Math.max(0, this.crumple - dt * 2.2);
     this.spinAngle = this.spin > 0 ? (1 - this.spin / TUNING.spinTime) * TAU : 0;
   }
 
@@ -157,19 +193,18 @@ export class Kart {
     const before = this.sense.along;
     let s = path.sense(this.x, this.z, this.hint);
     if (s.overflow > 0) {
-      // The hedge line: slide along it, losing a little pace.
+      // The stones along the edge: meet them squarely and that is that; graze them and slide by.
       this.x += s.backX * s.overflow;
       this.z += s.backZ * s.overflow;
       const into = -(this.vx * s.backX + this.vz * s.backZ);
-      if (into > 0) {
-        this.vx += s.backX * into * 1.25;
-        this.vz += s.backZ * into * 1.25;
-        this.turnAlongHedge(s, dt);
-        const keep = 1 - Math.min(0.3, into * 0.014);
+      if (strike(this, s.backX, s.backZ, '#e9e4da') === 'brush') {
+        const way = Math.sin(this.heading) * s.tx + Math.cos(this.heading) * s.tz >= -0.2 ? 1 : -1;
+        slidePast(this, s.tx * way, s.tz * way, s.backX, s.backZ, dt);
+        const keep = 1 - Math.min(0.3, into * 0.02);
         this.vx *= keep;
         this.vz *= keep;
-        if (into > 5 && this.scraped <= 0) {
-          this.scraped = 0.4;
+        if (into > 3 && this.scraped <= 0) {
+          this.scraped = 0.3;
           this.events.push('scrape');
         }
       }
@@ -205,52 +240,14 @@ export class Kart {
     this.bank = s.shortcut ? 0 : -Math.atan(probe.bank) * alignment;
   }
 
-  /** Glance off: the nose swings to run with the hedge instead of burying itself in it. */
-  turnAlongHedge(s, dt) {
-    const way = Math.sin(this.heading) * s.tx + Math.cos(this.heading) * s.tz >= -0.2 ? 1 : -1;
-    const along = Math.atan2(s.tx * way + s.backX * 0.12, s.tz * way + s.backZ * 0.12);
-    this.heading = wrapAngle(this.heading + wrapAngle(along - this.heading) * Math.min(1, dt * 9));
-  }
-
   land() {
     this.landed = Math.max(4, -this.vy);
     if (this.airTime > 0.45) this.events.push('land');
     if (this.trick && this.airTime > 0.3) {
       this.giveBoost(0.8, '#9dff5a');
+      this.addNitro(0.15);
       this.events.push('trick');
     }
     this.trick = false;
   }
-}
-
-/** Two karts trade paint: push apart, swap the speed they met with. */
-export function resolveKartContact(a, b) {
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
-  const d = Math.hypot(dx, dz);
-  const reach = a.radius + b.radius;
-  if (d >= reach || d < 1e-4 || Math.abs(a.y - b.y) > 1.6) return false;
-  const nx = dx / d;
-  const nz = dz / d;
-  const push = (reach - d) / 2;
-  a.x -= nx * push;
-  a.z -= nz * push;
-  b.x += nx * push;
-  b.z += nz * push;
-  const closing = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
-  if (closing > 0) {
-    const j = closing * 0.75;
-    a.vx -= nx * j;
-    a.vz -= nz * j;
-    b.vx += nx * j;
-    b.vz += nz * j;
-  }
-  if (a.bee > 0) b.hit('bee');
-  if (b.bee > 0) a.hit('bee');
-  if (closing > 3 && a.bumped <= 0 && b.bumped <= 0) {
-    a.bumped = b.bumped = 0.35;
-    a.events.push('bump');
-    b.events.push('bump');
-  }
-  return true;
 }

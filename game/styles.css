@@ -38,7 +38,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1330; col
 .hud-speed { right: 0; bottom: 0; text-align: right; }
 .hud-speed b { font-size: calc(var(--u) * 6.4); }
 .hud-speed small { font-size: calc(var(--u) * 2.2); }
-.hud-drift { left: 50%; bottom: 0; width: calc(var(--u) * 26); transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity .15s; }
+.hud-nitro { left: 50%; bottom: 0; width: calc(var(--u) * 30); transform: translateX(-50%); text-align: center; }
+.hud-nitro div { height: calc(var(--u) * 2); border-radius: 99px; background: linear-gradient(90deg, #0000 32.9%, #fff8 33% 33.6%, #0000 33.7% 66.2%, #fff8 66.3% 66.9%, #0000 67%), #2a1a3ad0; border: calc(var(--u) * .35) solid #fff; overflow: hidden; }
+.hud-nitro i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(#c9fbff, #2fc4ff 55%, #1788f0); }
+.hud-nitro span { font-size: calc(var(--u) * 2); color: #b9c4d8; }
+.hud-nitro.ready span { color: #5fe8ff; }
+.hud-nitro kbd { color: #fff; }
+.hud-nitro.burning div { border-color: #5fe8ff; box-shadow: 0 0 calc(var(--u) * 2) #5fe8ff; }
+.hud-drift { left: 50%; bottom: calc(var(--u) * 5.2); width: calc(var(--u) * 26); transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity .15s; }
 .hud-drift.on { opacity: 1; }
 .hud-drift div { height: calc(var(--u) * 1.8); border-radius: 99px; background: #2a1a3ad0; border: calc(var(--u) * .35) solid #fff; overflow: hidden; }
 .hud-drift div i { display: block; height: 100%; width: 0; border-radius: 99px; }
@@ -50,8 +57,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1330; col
 .hud-feed { left: 0; top: calc(var(--u) * 14); display: grid; gap: calc(var(--u) * .5); font-size: calc(var(--u) * 1.8); font-weight: 600; }
 .hud-feed p { margin: 0; padding: calc(var(--u) * .35) calc(var(--u) * 1.1); border-radius: 99px; background: #2a1a3ab8; display: flex; align-items: center; gap: calc(var(--u) * .5); width: max-content; }
 .hud-feed svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); }
-.hud-praise { left: 50%; bottom: calc(var(--u) * 5.4); transform: translateX(-50%); font-size: calc(var(--u) * 3.4); opacity: 0; }
-.hud-warning { left: 50%; bottom: 16%; transform: translateX(-50%); font-size: calc(var(--u) * 3); color: #ff6b5a; animation: blink .3s infinite alternate; }
+.hud-praise { left: 50%; bottom: calc(var(--u) * 10.4); transform: translateX(-50%); font-size: calc(var(--u) * 3.4); opacity: 0; }
+.hud-warning { left: 50%; bottom: calc(var(--u) * 14.5); transform: translateX(-50%); font-size: calc(var(--u) * 3); color: #ff6b5a; animation: blink .3s infinite alternate; }
 .wrong-way { left: 50%; top: 45%; transform: translateX(-50%); font-size: calc(var(--u) * 5); color: #ff6b5a; }
 @keyframes pop { 40% { scale: 1.3; } }
 @keyframes slam { from { scale: 2.2; opacity: 0; } }

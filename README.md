@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/DanielleAnnity/bramble-buggies/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
 [![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/DanielleAnnity/bramble-buggies/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
 
-Bramble Buggies is a 3D kart racer for the desktop browser: eight bugs race hollowed-out fruit through a giant garden, with three courses, six items, charged drifts, hidden shortcuts and a three-race cup. Every model, texture, tune and sound is made in code, and it runs offline from static files.
+Bramble Buggies is a 3D kart racer for the desktop browser: eight bugs race hollowed-out fruit through a giant garden, with three courses, six items, charged drifts that fill a nitro tank, boost pads, obstacles that stop you dead, hidden shortcuts and a three-race cup. Every model, texture, tune and sound is made in code, and it runs offline from static files.
 
 ![Drifting for the lead on Dewdrop Lane](screenshots/1-race.jpg)
 
@@ -20,7 +20,8 @@ node serve.ts
 | Key | Does |
 | --- | --- |
 | `W A S D` / arrows | drive and steer |
-| `Space` / `Shift` / right mouse button | hop, then hold to drift; let go to boost |
+| `Space` / right mouse button | hop, then hold to drift; let go to boost |
+| `Shift` / `F` / middle mouse button | hold to burn nitro |
 | `E` / `Enter` / left mouse button | use the item in your slot |
 | `C` | look back |
 | `M` | steer with the mouse |
@@ -30,6 +31,9 @@ node serve.ts
 Worth knowing:
 
 - A drift charges through three spark colours: dew, amber, blossom. The longer the charge, the longer the boost.
+- Drifting also fills the nitro tank, faster at each spark colour. Slipstreams, air hops and boost pads top it up. Hold `Shift` to burn it, for as long as you like or until it runs dry.
+- Short boost pads kick you forward the instant you touch them. Some sit in the gap between two obstacles.
+- Flower pots, crystal stumps and doughnut stacks stand in the road, and stones line the verge. Hit one squarely and you stop dead. Graze it and you only scrape past. An acorn cap takes the blow for you.
 - Press the throttle in the last second of the countdown for a flying start. Hold it from the beginning and you flood it.
 - Tap drift again in the air off a ramp to land with a boost.
 - Sit close behind a rival for a moment and the slipstream slings you past.

@@ -1,6 +1,6 @@
 // What the driver reads at speed: lap, place, item, map, running order, drift charge, shouts.
 import { ITEMS, ITEM_ICONS } from '../items/item-catalog.js';
-import { DRIFT_TIERS, driftTier } from '../karts/kart-physics.js';
+import { DRIFT_TIERS, NITRO, driftTier } from '../karts/kart-physics.js';
 import { formatTime, ordinal } from '../core/math.js';
 import { Minimap } from './minimap.js';
 
@@ -21,6 +21,7 @@ export class RaceHud {
       <div class="hud-place loud" data-place><b></b><i></i><small></small></div>
       <div class="hud-speed loud"><b data-speed></b> <small>km/h</small></div>
       <div class="hud-drift" data-drift><span class="loud"></span><div><i></i></div></div>
+      <div class="hud-nitro" data-nitro><span class="loud">NITRO <kbd>[SHIFT]</kbd></span><div><i></i></div></div>
       <div class="hud-praise loud" data-praise></div>
       <div class="hud-warning loud" data-warning hidden>BURR BEHIND!</div>
       <div class="wrong-way loud" data-wrong hidden>WRONG WAY</div>
@@ -67,6 +68,13 @@ export class RaceHud {
     this.praiseLeft = PRAISE_SECONDS;
   }
 
+  /** The whole read-out jumps when the kart hits something. */
+  flinch(force) {
+    this.praise('CRUNCH!', '#ff6b5a');
+    const kick = `calc(var(--u) * ${(0.8 + force * 1.6).toFixed(2)})`;
+    this.root.animate([{ translate: '0 0' }, { translate: `0 ${kick}` }, { translate: `calc(${kick} * -0.6) calc(${kick} * -0.5)` }, { translate: `calc(${kick} * 0.4) 0` }, { translate: '0 0' }], { duration: 320 });
+  }
+
   announceHit({ owner, victim, item }) {
     const line = document.createElement('p');
     line.innerHTML = `${owner.racer.name} ${ITEM_ICONS[item]} ${victim.racer.name}`;
@@ -91,6 +99,7 @@ export class RaceHud {
     this.at('item').hidden = kart.finished || world.clock < 0;
     this.updateItem(kart, time);
     this.updateDrift(kart);
+    this.updateNitro(kart, world, time);
     this.set('speed', Math.round(Math.abs(kart.speed) * 3.1), (el, v) => { el.textContent = v; });
     this.set('ranking', world.order.map((k) => k.id).join(), () => {
       const list = this.at('order');
@@ -123,6 +132,14 @@ export class RaceHud {
     this.set('icon', id ?? '', (el, v) => { el.innerHTML = v ? ITEM_ICONS[v] : ''; });
     this.set('item', !rolling && kart.item ? 'ready' : '', (el, v) => { el.className = `hud-item ${v}`; });
     this.set('item-name', !rolling && kart.item ? kart.item : '', (el, v) => { el.innerHTML = v ? `${ITEMS[v].name} <kbd>[E]</kbd>` : ''; });
+  }
+
+  updateNitro(kart, world, time) {
+    const el = this.at('nitro');
+    el.hidden = kart.finished || world.clock < 0;
+    this.set('nitro-state', `${kart.nitroOn ? 'burning' : ''} ${kart.nitro >= NITRO.ignite ? 'ready' : ''}`, (_, state) => { el.className = `hud-nitro ${state}`; });
+    this.set('nitro-level', Math.round(kart.nitro * 100), (_, level) => { el.querySelector('i').style.width = `${level}%`; });
+    el.querySelector('i').style.opacity = kart.nitroOn ? 0.75 + Math.sin(time * 40) * 0.25 : 1;
   }
 
   updateDrift(kart) {

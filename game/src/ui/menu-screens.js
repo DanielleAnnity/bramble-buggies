@@ -6,7 +6,7 @@ import { TrackPath } from '../track/track-path.js';
 import { formatTime, ordinal } from '../core/math.js';
 import { Minimap } from './minimap.js';
 
-const KEYS = `<div class="keys"><span><kbd>W A S D</kbd> / <kbd>Arrows</kbd> drive</span><span><kbd>Space</kbd> hop &amp; drift</span><span><kbd>E</kbd> / <kbd>Click</kbd> use item</span><span><kbd>C</kbd> look back</span><span><kbd>M</kbd> mouse steering</span><span><kbd>P</kbd> pause</span><span><kbd>N</kbd> sound</span></div>`;
+const KEYS = `<div class="keys"><span><kbd>W A S D</kbd> / <kbd>Arrows</kbd> drive</span><span><kbd>Space</kbd> hop &amp; drift</span><span><kbd>Shift</kbd> nitro</span><span><kbd>E</kbd> / <kbd>Click</kbd> use item</span><span><kbd>C</kbd> look back</span><span><kbd>M</kbd> mouse steering</span><span><kbd>P</kbd> pause</span><span><kbd>N</kbd> sound</span></div>`;
 const stat = (label, value) => `<span class="stat">${label}<i style="--v:${Math.round((value - 0.88) * 450)}%"></i></span>`;
 
 export class MenuScreens {

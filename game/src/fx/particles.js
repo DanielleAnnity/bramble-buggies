@@ -112,6 +112,32 @@ export class Particles {
     if (kart.slowed > 0 && kart.grounded) this.bits.emit(kart.x + jitter(1.6), kart.y + 0.5 + Math.random() * 2.4, kart.z + jitter(1.6), jitter(3), 0.8, jitter(3), { color: '#f2fbff', size: 0.24, life: 0.7 });
   }
 
+  /** Twin cyan jets while nitro burns. */
+  nitroJet(kart, color) {
+    const fx = Math.sin(kart.heading);
+    const fz = Math.cos(kart.heading);
+    for (const side of [-0.34, 0.34]) {
+      const x = kart.x - fx * 2.1 + fz * side;
+      const z = kart.z - fz * 2.1 - fx * side;
+      this.glow.emit(x, kart.y + 0.75, z, kart.vx * 0.35 + jitter(0.8), jitter(0.6), kart.vz * 0.35 + jitter(0.8), { color, size: 0.85, life: 0.3, grow: -1.8, alpha: 0.75 });
+      this.bits.emit(x, kart.y + 0.7, z, kart.vx * 0.2 + jitter(2.5), jitter(1.5) + 0.8, kart.vz * 0.2 + jitter(2.5), { color: Math.random() < 0.5 ? color : '#ffffff', size: 0.1 + Math.random() * 0.12, life: 0.35 });
+    }
+  }
+
+  /** A crash: a flash, chips of whatever was hit thrown back over the kart, and a ring of dust. */
+  impact({ x, y, z, nx, nz, debris, force }, paint) {
+    this.glow.emit(x, y + 0.3, z, 0, 0, 0, { color: '#fff3c4', size: 5.5 * force, life: 0.16, grow: 10, alpha: 0.9 });
+    const chips = [debris, debris, '#ffffff', '#ffe14a', paint];
+    for (let i = 0; i < 44 * force; i += 1) {
+      const out = 3 + Math.random() * 9 * force;
+      this.bits.emit(x, y, z, nx * out + jitter(6), 3 + Math.random() * 8, nz * out + jitter(6), { color: chips[i % chips.length], size: 0.14 + Math.random() * 0.3, life: 0.6 + Math.random() * 0.6, fall: 20 });
+    }
+    for (let i = 0; i < 22; i += 1) {
+      const a = (i / 22) * Math.PI * 2;
+      this.puff.emit(x, y - 0.5, z, Math.sin(a) * 8, 0.8, Math.cos(a) * 8, { color: '#fff6e8', size: 0.9, life: 0.5, grow: 3.4, alpha: 0.5 });
+    }
+  }
+
   burst(x, y, z, colors, count, speed, size = 0.34) {
     for (let i = 0; i < count; i += 1) {
       const a = Math.random() * 7;

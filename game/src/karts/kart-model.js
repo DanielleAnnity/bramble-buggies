@@ -2,6 +2,7 @@
 import * as THREE from '../../vendor/three.min.js';
 import { PartBuilder, shapes, leafShape } from '../core/part-builder.js';
 import { smoothstep, lerp, damp, TAU } from '../core/math.js';
+import { NITRO } from './kart-physics.js';
 
 const RIND = '#2a2430';
 
@@ -162,7 +163,7 @@ export class KartModel {
       pivot.position.set(x, radius, z);
       pivot.add(wheel);
       this.root.add(pivot);
-      this.wheels.push({ pivot, wheel, radius, front: z > 0 });
+      this.wheels.push({ pivot, wheel, radius, z, front: z > 0 });
     }
     this.flames = [-0.34, 0.34].map((x) => {
       const flame = flameMesh();
@@ -188,7 +189,9 @@ export class KartModel {
     root.rotation.set(0, 0, 0);
     root.rotation.order = 'YXZ';
     root.rotation.y = kart.heading - kart.slide * 0.42 + kart.spinAngle;
-    root.rotation.x = this.pitch;
+    // A crash tips the tail up over the nose, folds the body and throws the driver forward.
+    const fold = kart.crumple ** 1.5;
+    root.rotation.x = this.pitch + fold * 0.3;
     root.rotation.z = this.roll;
     this.lean = damp(this.lean, -kart.steer * 0.07 - kart.slide * 0.1, 9, dt);
     if (kart.landed > 0) this.squash = Math.min(0.3, kart.landed * 0.02);
@@ -196,18 +199,22 @@ export class KartModel {
     const rumble = kart.grounded ? Math.sin(time * 46 + kart.id) * 0.012 * Math.min(1, Math.abs(kart.speed) / 10 + 0.4) : 0;
     body.position.y = rumble - this.squash * 0.4;
     body.rotation.z = this.lean;
-    body.rotation.x = kart.boost > 0 ? -0.06 : 0;
-    body.scale.set(1 + this.squash * 0.4, 1 - this.squash, 1 + this.squash * 0.3);
+    body.rotation.x = (kart.nitroOn ? -0.1 : kart.boost > 0 ? -0.06 : 0) + fold * 0.08;
+    body.position.z = fold * 0.22;
+    body.scale.set(1 + this.squash * 0.4 + fold * 0.16, 1 - this.squash + fold * 0.1, 1 + this.squash * 0.3 - fold * 0.26);
+    this.driver.rotation.x = fold * 0.7;
     this.driver.rotation.z = kart.steer * 0.22;
     this.driver.rotation.y = -kart.steer * 0.3;
     for (const w of this.wheels) {
       w.wheel.rotation.x += (kart.speed * dt) / w.radius;
+      w.pivot.position.z = w.z * (1 - fold * 0.22) + fold * 0.22;
       w.pivot.rotation.y = w.front ? -kart.steer * 0.42 + kart.slide * 0.5 : 0;
     }
     for (const flame of this.flames) {
-      flame.visible = kart.boost > 0;
-      flame.scale.set(1, 1, 0.8 + Math.sin(time * 60) * 0.2 + Math.min(1, kart.boost));
-      flame.material.color.set(kart.boostColor);
+      flame.visible = kart.boost > 0 || kart.nitroOn;
+      const girth = kart.nitroOn ? 1.5 : 1;
+      flame.scale.set(girth, girth, 0.8 + Math.sin(time * 60) * 0.2 + (kart.nitroOn ? 1.5 : Math.min(1, kart.boost)));
+      flame.material.color.set(kart.nitroOn ? NITRO.color : kart.boostColor);
     }
     this.shield.visible = kart.shield > 0;
     this.shield.rotation.y = time * 2;

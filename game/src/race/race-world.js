@@ -1,8 +1,9 @@
 // One race from grid to flag: steps the karts, counts laps, ranks the field, calls the finish.
-import { Kart, resolveKartContact } from '../karts/kart-physics.js';
+import { Kart } from '../karts/kart-physics.js';
+import { resolveKartContact, resolveObstacle } from '../karts/impacts.js';
 import { AiDriver, DIFFICULTY } from '../karts/ai-driver.js';
 import { ItemSystem } from '../items/item-system.js';
-import { TrackPath } from '../track/track-path.js';
+import { TrackPath, PAD_LENGTH, PAD_HALF_WIDTH } from '../track/track-path.js';
 import { gridSlot } from '../track/track-mesh.js';
 import { wrapAngle, wrapDelta } from '../core/math.js';
 
@@ -16,6 +17,7 @@ export class RaceWorld {
     this.path = path;
     this.laps = course.laps;
     this.items = new ItemSystem(path, seed * 97 + 5);
+    this.obstacles = path.obstacles.map((o) => ({ ...o, struck: Infinity, force: 0, pushX: 0, pushZ: 0 }));
     this.karts = lineup.map((racer, i) => {
       const kart = new Kart(i, racer);
       kart.placeOnGrid(path, { ...gridSlot(path, i), index: i });
@@ -61,10 +63,12 @@ export class RaceWorld {
       if (byHand) this.steerByHand(kart, readPlayer);
       else this.drivers[kart.id].drive(dt, this);
       kart.step(dt, this.path);
+      for (const obstacle of this.obstacles) resolveObstacle(kart, obstacle, this.path.halfWidth, dt);
       this.rideBoostPads(kart);
       if (kart.bee > 0) this.towByBee(kart, dt);
     }
     for (let i = 0; i < this.karts.length; i += 1) for (let j = i + 1; j < this.karts.length; j += 1) resolveKartContact(this.karts[i], this.karts[j]);
+    for (const obstacle of this.obstacles) obstacle.struck += dt;
     this.catchSlipstream(dt);
     this.items.step(dt, this);
     this.countLaps();
@@ -90,16 +94,22 @@ export class RaceWorld {
 
   steerByHand(kart, readPlayer) {
     const input = readPlayer();
-    Object.assign(kart.controls, { gas: input.gas, brake: input.brake, steer: input.steer, drift: input.drift });
+    Object.assign(kart.controls, { gas: input.gas, brake: input.brake, steer: input.steer, drift: input.drift, nitro: input.nitro });
     kart.handicap = 1;
     if (input.useItem) this.items.use(kart, this);
   }
 
+  /** Short pads: an instant kick, a brief boost and a sip of nitro, once for every pad crossed. */
   rideBoostPads(kart) {
-    if (!kart.grounded || kart.sense.shortcut) return;
+    if (!kart.grounded || kart.sense.shortcut || kart.padHold > 0 || kart.stun > 0) return;
     for (const pad of this.course.boostPads) {
       const d = wrapDelta(pad.at * this.path.length, kart.along, this.path.length);
-      if (d >= 0 && d <= 9 && Math.abs(kart.lateral - pad.side) < 2.5 && kart.boost < 0.8) kart.giveBoost(1.0, '#ffd23e');
+      if (d < -0.8 || d > PAD_LENGTH + 0.8 || Math.abs(kart.lateral - pad.side) > PAD_HALF_WIDTH + 0.8) continue;
+      kart.padHold = 0.25;
+      kart.kick(9);
+      kart.giveBoost(0.55, '#ffd23e');
+      kart.addNitro(0.07);
+      kart.events.push('pad');
     }
   }
 
@@ -120,6 +130,7 @@ export class RaceWorld {
       if (kart.draft > 1.3) {
         kart.draft = 0;
         kart.giveBoost(0.75, '#d8f4ff');
+        kart.addNitro(0.1);
         kart.events.push('slipstream');
       }
     }

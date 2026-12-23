@@ -1,5 +1,8 @@
 // The three courses of the Bramble Cup: their centre lines, hazards, shortcuts and light.
-// Points are [x, z, height]; every position along a lap (`at`) is a fraction of its length.
+// Points are [x, z, height]; every position along a lap (`at`) is a fraction of its length, and
+// `side` is metres to the right of the centre line.
+
+const spots = (...list) => list.map(([at, side]) => ({ at, side }));
 
 export const COURSES = [
   {
@@ -15,7 +18,8 @@ export const COURSES = [
       [52, -76, 0], [10, -106, 2], [-42, -112, 2], [-84, -104, 1],
     ],
     itemRows: [0.13, 0.36, 0.58, 0.83],
-    boostPads: [{ at: 0.065, side: 0 }, { at: 0.44, side: -3.6 }, { at: 0.715, side: 3.4 }],
+    boostPads: spots([0.062, -2.4], [0.185, -3.4], [0.208, 2.5], [0.245, -3], [0.395, 3.8], [0.445, 1.2], [0.495, -3.6], [0.61, -3.4], [0.655, -3.8], [0.715, 0], [0.765, 2.6], [0.85, -3]),
+    obstacles: spots([0.1, 0.8], [0.205, -0.6], [0.205, 5.7], [0.42, -0.6], [0.505, 0.9], [0.63, -0.2], [0.68, 2.2], [0.745, -1.5], [0.8, 3.2]),
     ramps: [{ at: 0.29, height: 1.9, length: 9 }, { at: 0.875, height: 1.7, length: 9 }],
     shortcuts: [{ from: 0.365, to: 0.575, via: [[104, 22, 4], [138, 26, 4]], shell: 'log' }],
     scenery: 'garden',
@@ -39,7 +43,8 @@ export const COURSES = [
       [-46, 24, 8], [-68, -12, 5], [-108, -26, 2], [-124, -62, 0], [-102, -94, 0],
     ],
     itemRows: [0.1, 0.33, 0.55, 0.79],
-    boostPads: [{ at: 0.05, side: 0 }, { at: 0.49, side: 3.2 }, { at: 0.7, side: -3 }],
+    boostPads: spots([0.055, 2.2], [0.13, 3.2], [0.153, -2.7], [0.29, -1.4], [0.37, -3.2], [0.49, 3.4], [0.52, 3.2], [0.69, 3.2], [0.72, 3.2], [0.765, -3], [0.845, 0], [0.905, 3.2]),
+    obstacles: spots([0.078, -0.6], [0.15, 0.4], [0.15, -5.8], [0.37, 0.8], [0.45, -0.5], [0.505, -0.8], [0.575, -1.4], [0.705, -0.4], [0.76, 2.6], [0.88, -0.5]),
     ramps: [{ at: 0.205, height: 2, length: 9 }, { at: 0.6, height: 1.8, length: 9 }],
     shortcuts: [{ from: 0.405, to: 0.605, via: [[26, 98, 3], [22, 118, 3]], shell: 'crystal' }],
     scenery: 'glowcap',
@@ -63,7 +68,8 @@ export const COURSES = [
       [-4, -126, 1], [40, -118, 2], [84, -102, 1],
     ],
     itemRows: [0.12, 0.34, 0.57, 0.86],
-    boostPads: [{ at: 0.06, side: 0 }, { at: 0.42, side: 3.4 }, { at: 0.66, side: -3.4 }],
+    boostPads: spots([0.068, 2.4], [0.142, 3], [0.163, -2.8], [0.235, 3], [0.41, 2.6], [0.485, 3.6], [0.525, 3.4], [0.605, 3.2], [0.71, -3.2], [0.755, -2], [0.8, 3.4], [0.895, 3]),
+    obstacles: spots([0.09, -0.4], [0.16, 0.4], [0.16, -6], [0.22, 0.4], [0.44, -0.3], [0.495, 0.2], [0.545, -0.8], [0.72, 0.6], [0.765, 3.6], [0.815, -0.2], [0.92, -0.4]),
     ramps: [{ at: 0.265, height: 2, length: 9 }, { at: 0.63, height: 1.8, length: 9 }],
     shortcuts: [{ from: 0.385, to: 0.575, via: [[-72, 12, 3], [-104, 14, 3]], shell: 'wafer' }],
     scenery: 'picnic',
