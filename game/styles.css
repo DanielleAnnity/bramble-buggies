@@ -50,7 +50,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1330; col
 .hud-feed { left: 0; top: calc(var(--u) * 14); display: grid; gap: calc(var(--u) * .5); font-size: calc(var(--u) * 1.8); font-weight: 600; }
 .hud-feed p { margin: 0; padding: calc(var(--u) * .35) calc(var(--u) * 1.1); border-radius: 99px; background: #2a1a3ab8; display: flex; align-items: center; gap: calc(var(--u) * .5); width: max-content; }
 .hud-feed svg { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); }
-.hud-praise { left: 50%; bottom: 24%; transform: translateX(-50%); font-size: calc(var(--u) * 3.6); opacity: 0; }
+.hud-praise { left: 50%; bottom: calc(var(--u) * 5.4); transform: translateX(-50%); font-size: calc(var(--u) * 3.4); opacity: 0; }
 .hud-warning { left: 50%; bottom: 16%; transform: translateX(-50%); font-size: calc(var(--u) * 3); color: #ff6b5a; animation: blink .3s infinite alternate; }
 .wrong-way { left: 50%; top: 45%; transform: translateX(-50%); font-size: calc(var(--u) * 5); color: #ff6b5a; }
 @keyframes pop { 40% { scale: 1.3; } }

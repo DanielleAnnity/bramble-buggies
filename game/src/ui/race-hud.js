@@ -4,6 +4,8 @@ import { DRIFT_TIERS, driftTier } from '../karts/kart-physics.js';
 import { formatTime, ordinal } from '../core/math.js';
 import { Minimap } from './minimap.js';
 
+const PRAISE_SECONDS = 1.1;
+const FEED_SECONDS = 3.5;
 const ICON_IDS = Object.keys(ITEM_ICONS);
 
 export class RaceHud {
@@ -26,6 +28,7 @@ export class RaceHud {
     this.at = (name) => root.querySelector(`[data-${name}]`);
     this.shown = {};
     this.shoutLeft = 0;
+    this.praiseLeft = 0;
   }
 
   begin(world) {
@@ -61,16 +64,15 @@ export class RaceHud {
     const el = this.at('praise');
     el.textContent = text;
     el.style.color = color;
-    el.getAnimations().forEach((animation) => animation.cancel());
-    el.animate([{ opacity: 0, translate: '0 60%' }, { opacity: 1, translate: '0 0', offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0, translate: '0 -40%' }], { duration: 1100, fill: 'forwards' });
+    this.praiseLeft = PRAISE_SECONDS;
   }
 
   announceHit({ owner, victim, item }) {
     const line = document.createElement('p');
     line.innerHTML = `${owner.racer.name} ${ITEM_ICONS[item]} ${victim.racer.name}`;
+    line.secondsLeft = FEED_SECONDS;
     this.at('feed').prepend(line);
     while (this.at('feed').children.length > 3) this.at('feed').lastChild.remove();
-    setTimeout(() => line.remove(), 3500);
   }
 
   update(world, dt, time) {
@@ -103,7 +105,16 @@ export class RaceHud {
     const facing = Math.sin(kart.heading) * kart.sense.tx + Math.cos(kart.heading) * kart.sense.tz;
     this.at('wrong').hidden = !(facing < -0.5 && kart.speed > 8 && !kart.finished);
     this.map.draw(world);
+    this.fadeMessages(dt);
     if (this.shoutLeft > 0 && (this.shoutLeft -= dt) <= 0) this.shoutText('');
+  }
+
+  /** Cheers and hit lines age in race time, so they hold still when the race is paused. */
+  fadeMessages(dt) {
+    this.praiseLeft = Math.max(0, this.praiseLeft - dt);
+    const age = PRAISE_SECONDS - this.praiseLeft;
+    this.at('praise').style.opacity = this.praiseLeft ? Math.min(1, age * 9, this.praiseLeft * 4) : 0;
+    for (const line of [...this.at('feed').children]) if ((line.secondsLeft -= dt) <= 0) line.remove();
   }
 
   updateItem(kart, time) {

@@ -27,6 +27,11 @@ export class CupStandings {
     });
   }
 
+  /** After the last race the table is the cup's: by points, ties to whoever won the last race. */
+  finalTable(rows) {
+    return rows.slice().sort((a, b) => b.total - a.total || a.place - b.place).map((row, i) => ({ ...row, place: i + 1 }));
+  }
+
   /** The next grid lines up in reverse cup order, so leaders start from the back. */
   gridOrder(racers) {
     return racers.slice().sort((a, b) => (this.totals.get(a.id) ?? 0) - (this.totals.get(b.id) ?? 0));

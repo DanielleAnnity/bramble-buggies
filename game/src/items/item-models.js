@@ -5,17 +5,17 @@ import { TAU } from '../core/math.js';
 
 function podModel() {
   const group = new THREE.Group();
-  const dew = new THREE.Mesh(new THREE.SphereGeometry(1.25, 32, 22), new THREE.MeshPhysicalMaterial({ color: '#8fe6ff', transparent: true, opacity: 0.38, roughness: 0.03, clearcoat: 1, emissive: '#2fb4ff', emissiveIntensity: 0.35, depthWrite: false }));
+  const dew = new THREE.Mesh(new THREE.SphereGeometry(1.4, 32, 22), new THREE.MeshPhysicalMaterial({ color: '#3cc4ff', transparent: true, opacity: 0.46, roughness: 0.03, clearcoat: 1, emissive: '#2fb4ff', emissiveIntensity: 0.5, depthWrite: false }));
   const seed = new PartBuilder();
   const star = new THREE.Shape();
   for (let i = 0; i < 10; i += 1) {
-    const r = i % 2 ? 0.36 : 0.78;
+    const r = i % 2 ? 0.42 : 0.92;
     const a = (i / 10) * TAU;
     star[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r);
   }
   seed.add(new THREE.ExtrudeGeometry(star, { depth: 0.2, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 2 }).translate(0, 0, -0.1), '#ffc61a', { finish: 'glow' });
   const core = seed.toGroup({ shadows: false });
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.06, 8, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.41, 0.085, 8, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85 }));
   const gleam = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
   gleam.position.set(-0.5, 0.68, 0.72);
   group.add(core, dew, rim, gleam);
@@ -68,7 +68,7 @@ export class ItemModels {
     this.group = new THREE.Group();
     this.pods = items.pods.map((pod) => {
       const model = podModel();
-      model.group.position.set(pod.x, pod.y + 1.5, pod.z);
+      model.group.position.set(pod.x, pod.y + 1.65, pod.z);
       this.group.add(model.group);
       return model;
     });
@@ -96,7 +96,7 @@ export class ItemModels {
       const { group, core, rim, gleam } = this.pods[i];
       group.visible = pod.sleep < 0.4;
       group.scale.setScalar(pod.sleep > 0 ? 1 - pod.sleep / 0.4 : 1);
-      group.position.y = pod.y + 1.5 + Math.sin(time * 2.4 + i) * 0.16;
+      group.position.y = pod.y + 1.65 + Math.sin(time * 2.4 + i) * 0.16;
       core.rotation.y = time * 2 + i;
       rim.quaternion.copy(camera.quaternion);
       gleam.position.set(-0.45, 0.62, 0.72).applyQuaternion(camera.quaternion);

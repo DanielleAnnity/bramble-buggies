@@ -6,7 +6,7 @@ import { RACERS, racerById } from './karts/racers.js';
 const FRAME = 1 / 60;
 
 const SCENES = {
-  race: { course: 'dewdrop', racer: 'pip', seed: 25, until: (w) => w.clock > 59.05 },
+  race: { course: 'dewdrop', racer: 'pip', seed: 171, until: (w) => w.clock > 38.35 },
   grid: { course: 'dewdrop', racer: 'pip', seed: 4, until: (w) => w.clock > -2.7 },
   night: { course: 'glowcap', racer: 'zest', seed: 43, until: (w) => w.clock > 12.95 },
   finish: { course: 'picnic', racer: 'pip', seed: 32, until: (w, game) => game.afterFinish > 0.45 },

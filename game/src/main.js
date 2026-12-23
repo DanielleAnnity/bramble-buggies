@@ -140,9 +140,10 @@ export class Game {
     const banked = this.cup;
     if (banked) {
       rows = banked.bank(rows);
-      next = banked.finished ? 'See the title' : `Next: ${banked.course.name}`;
+      next = banked.finished ? 'Take a bow' : `Next: ${banked.course.name}`;
       if (banked.finished) {
         const cupPlace = banked.placeOf(this.racer);
+        rows = banked.finalTable(rows);
         title = cupPlace === 1 ? 'Bramble Cup champion!' : `${ordinal(cupPlace)} in the Bramble Cup`;
       }
     }
@@ -248,7 +249,7 @@ export class Game {
     } else if (this.mode === 'results' || (this.mode === 'race' && kart.finished)) {
       // Swing round to the front: the winner, the banner and everyone still coming.
       const spin = this.afterFinish * 0.16;
-      chase.orbit(kart.x, kart.y, kart.z, kart.heading - 0.42 + spin, 8.6, 2.5, 56, this.mode === 'results' ? -2.6 : 0);
+      chase.orbit(kart.x, kart.y, kart.z, kart.heading - 0.42 + spin, this.mode === 'results' ? 10 : 8.6, 2.5, 56, this.mode === 'results' ? -4.4 : 0);
     } else if (world.clock < -1) chase.sweepGrid(kart, world.path.main.pointAt(world.path.length - 13), (world.clock + 3.6) / 2.6);
     else if (this.mode !== 'courses') chase.follow(kart, dt, t, this.input.is('look'));
   }

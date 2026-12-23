@@ -97,16 +97,16 @@ export class Particles {
       const x = kart.x - fx * 1.1 + fz * side * 1.05;
       const z = kart.z - fz * 1.1 - fx * side * 1.05;
       if (kart.driftSide && kart.grounded) {
-        this.puff.emit(x, kart.y + 0.25, z, jitter(1), 1 + Math.random(), jitter(1), { color: '#fff6e8', size: 0.6, life: 0.55, grow: 2.4, alpha: 0.4 });
+        this.puff.emit(x, kart.y + 0.25, z, jitter(1), 1 + Math.random(), jitter(1), { color: '#fff6e8', size: 0.5, life: 0.45, grow: 2, alpha: 0.24 });
         if (tierColor) {
-          for (let i = 0; i < 3; i += 1) this.glow.emit(x, kart.y + 0.18, z, kart.vx * 0.35 + jitter(4), 2 + Math.random() * 5, kart.vz * 0.35 + jitter(4), { color: tierColor, size: 0.28 + Math.random() * 0.26, life: 0.35 + Math.random() * 0.25, fall: 15 });
+          for (let i = 0; i < 4; i += 1) this.bits.emit(x, kart.y + 0.18, z, kart.vx * 0.35 + jitter(4), 2 + Math.random() * 5, kart.vz * 0.35 + jitter(4), { color: tierColor, size: 0.12 + Math.random() * 0.2, life: 0.35 + Math.random() * 0.25, fall: 15 });
           this.glow.emit(x, kart.y + 0.3, z, 0, 0.4, 0, { color: tierColor, size: 1.1, life: 0.12, alpha: 0.7 });
         }
       } else if (kart.surface !== 'road' && kart.grounded && Math.abs(kart.speed) > 9 && Math.random() < 0.6) {
         this.puff.emit(x, kart.y + 0.2, z, jitter(1.5), 1.5 + Math.random() * 2, jitter(1.5), { color: dustColor, size: 0.5, life: 0.6, grow: 2.2, fall: 2, alpha: 0.6 });
       }
       if (kart.boost > 0 || kart.bee > 0) {
-        this.glow.emit(kart.x - fx * 2 + fz * side * 0.34, kart.y + 0.75, kart.z - fz * 2 - fx * side * 0.34, kart.vx * 0.3 + jitter(1.2), jitter(1) + 0.6, kart.vz * 0.3 + jitter(1.2), { color: kart.boostColor, size: 0.75, life: 0.3, grow: -1.4, alpha: 0.85 });
+        this.glow.emit(kart.x - fx * 2 + fz * side * 0.34, kart.y + 0.75, kart.z - fz * 2 - fx * side * 0.34, kart.vx * 0.3 + jitter(1.2), jitter(1) + 0.6, kart.vz * 0.3 + jitter(1.2), { color: kart.boostColor, size: 0.6, life: 0.24, grow: -1.6, alpha: 0.6 });
       }
     }
     if (kart.slowed > 0 && kart.grounded) this.bits.emit(kart.x + jitter(1.6), kart.y + 0.5 + Math.random() * 2.4, kart.z + jitter(1.6), jitter(3), 0.8, jitter(3), { color: '#f2fbff', size: 0.24, life: 0.7 });
